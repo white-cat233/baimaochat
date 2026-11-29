@@ -1,0 +1,25 @@
+# 依赖：几百 MB，任何人 clone 之后 npm install 就能还原
+node_modules/
+
+# 构建产物：npm run build 会重新生成
+dist/
+release/
+
+# 打包出来的成品应用（在仓库外面，保险起见也忽略）
+../白茆chat/
+白茆chat/
+
+# 日志与临时文件
+*.log
+*.tsbuildinfo
+npm-debug.log*
+
+# 图标检查用的临时图（icon.ico 本身要提交，pack 需要它）
+electron/*.png
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

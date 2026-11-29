@@ -1,0 +1,37 @@
+{
+  "name": "baomao-chat",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "白茆chat —— 角色扮演式长篇写作台：世界书 + 人物卡 + 对话",
+  "main": "electron/main.cjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "app": "electron .",
+    "app:build": "npm run build && electron .",
+    "pack": "npm run build && node scripts/pack.mjs",
+    "verify": "node scripts/verify-providers.mjs",
+    "typecheck": "tsc --noEmit",
+    "single": "node scripts/make-singlefile.mjs"
+  },
+  "dependencies": {
+    "hono": "^4.6.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@types/node": "^22.7.0",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.2",
+    "electron": "^45.5.0",
+    "rcedit": "^5.0.2",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.8"
+  }
+}

@@ -1,0 +1,234 @@
+import { useState } from "react";
+import { confirmSkip } from "../confirm-state";
+import type { Store } from "../store";
+import type { World } from "../types";
+import { Button, ConfirmDialog, Empty, Field, Panel, Tag } from "../ui";
+import { CardsView } from "./CardsView";
+import { WorldbookView } from "./WorldbookView";
+
+type Inner = "persona" | "worldbook" | "cards";
+type Danger = "delete" | "clear";
+
+export function WorldView({ store }: { store: Store }) {
+  const { state, world, addWorld, removeWorld, setActiveWorld, updateActive, clearChats } = store;
+  const [inner, setInner] = useState<Inner>("persona");
+  const [dialog, setDialog] = useState<Danger | null>(null);
+  const [skip, setSkip] = useState(false);
+
+  function patchWorld(next: Partial<World>) {
+    updateActive((w) => ({ ...w, ...next }));
+  }
+
+  /** 打开确认窗；已经勾过「本次启动不再提示」就直接执行 */
+  function ask(kind: Danger) {
+    if (kind === "delete" && confirmSkip.deleteWorld) {
+      removeWorld(world.id);
+      return;
+    }
+    if (kind === "clear" && confirmSkip.clearChats) {
+      clearChats();
+      return;
+    }
+    setSkip(false);
+    setDialog(kind);
+  }
+
+  function confirmNow() {
+    if (!dialog) return;
+    if (dialog === "delete") {
+      if (skip) confirmSkip.deleteWorld = true;
+      removeWorld(world.id);
+    } else {
+      if (skip) confirmSkip.clearChats = true;
+      clearChats();
+    }
+    setDialog(null);
+  }
+
+  return (
+    <>
+      <div className="grid2" style={{ alignItems: "start" }}>
+      {/* 左：世界列表 */}
+      <Panel
+        title="所有世界"
+        flush
+        actions={
+          <Button size="sm" onClick={() => addWorld()}>
+            + 世界
+          </Button>
+        }
+      >
+        <div className="list">
+          {state.worlds.map((w) => {
+            const cardCount = w.cards.filter((c) => c.data.name !== w.persona.name).length;
+            return (
+              <button
+                key={w.id}
+                className={w.id === world.id ? "list-item active" : "list-item"}
+                onClick={() => setActiveWorld(w.id)}
+              >
+                <span className="list-main">
+                  <span className="list-title">{w.name}</span>
+                  <span className="list-desc">
+                    {w.note || `${cardCount} 个人物 · ${w.chapters.length} 段对话`}
+                  </span>
+                </span>
+                <span className="list-end">
+                  {w.id === world.id ? <Tag tone="accent">在玩</Tag> : null}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Panel>
+
+      {/* 右：当前世界 */}
+      <div>
+        <Panel
+          title={`世界 · ${world.name}`}
+          actions={
+            <>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => ask("clear")}
+                title="清空这个世界里的全部对话，人物和世界书不动"
+              >
+                清除所有对话
+              </Button>
+              <Button
+                size="sm"
+                variant="danger"
+                onClick={() => ask("delete")}
+                disabled={state.worlds.length <= 1}
+                title={state.worlds.length <= 1 ? "至少要留一个世界" : "删掉整个世界"}
+              >
+                删世界
+              </Button>
+            </>
+          }
+        >
+          <Field label="世界名">
+            <input
+              className="input"
+              value={world.name}
+              onChange={(e) => patchWorld({ name: e.target.value })}
+            />
+          </Field>
+          <Field label="语气关键词" hint="逗号分隔，写进模型上下文">
+            <input
+              className="input"
+              value={world.params.tone.join(", ")}
+              placeholder="潮湿, 克制, 暗涌"
+              onChange={(e) =>
+                patchWorld({
+                  params: {
+                    ...world.params,
+                    tone: e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  },
+                })
+              }
+            />
+          </Field>
+
+          <Field label="简介" hint="AI 不可见">
+            <input
+              className="input"
+              value={world.note}
+              placeholder="这是什么世界，写给自己看"
+              onChange={(e) => patchWorld({ note: e.target.value })}
+            />
+          </Field>
+        </Panel>
+
+        <div className="row" style={{ gap: 8, margin: "14px 0" }}>
+          <Button size="sm" variant={inner === "persona" ? "primary" : "default"} onClick={() => setInner("persona")}>
+            你演的人
+          </Button>
+          <Button size="sm" variant={inner === "worldbook" ? "primary" : "default"} onClick={() => setInner("worldbook")}>
+            世界书 {world.worldbook.entries.length}
+          </Button>
+          <Button size="sm" variant={inner === "cards" ? "primary" : "default"} onClick={() => setInner("cards")}>
+            人物卡 {world.cards.filter((c) => c.data.name !== world.persona.name).length}
+          </Button>
+        </div>
+
+        {inner === "persona" ? (
+          <Panel title="你的 Persona">
+            {world.cards.length === 0 && world.persona.name === "我" ? (
+              <p className="note" style={{ marginTop: 0 }}>
+                先填一下你是谁——AI 靠这个知道对面坐着什么人。
+              </p>
+            ) : null}
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <Field label="名字">
+                <input
+                  className="input"
+                  value={world.persona.name}
+                  onChange={(e) =>
+                    patchWorld({ persona: { ...world.persona, name: e.target.value } })
+                  }
+                />
+              </Field>
+              <Field label="身份" hint="职业、来历、和这个世界的关联">
+                <textarea
+                  className="textarea"
+                  style={{ minHeight: 90 }}
+                  value={world.persona.identity}
+                  onChange={(e) =>
+                    patchWorld({ persona: { ...world.persona, identity: e.target.value } })
+                  }
+                />
+              </Field>
+              <Field label="外貌" hint="别人一眼能看到的东西">
+                <textarea
+                  className="textarea"
+                  style={{ minHeight: 80 }}
+                  value={world.persona.appearance}
+                  onChange={(e) =>
+                    patchWorld({ persona: { ...world.persona, appearance: e.target.value } })
+                  }
+                />
+              </Field>
+            </div>
+          </Panel>
+        ) : null}
+
+        {inner === "worldbook" ? (
+          <WorldbookView
+            world={world}
+            onChange={(fn) => updateActive(fn)}
+          />
+        ) : null}
+
+        {inner === "cards" ? (
+          <CardsView world={world} onChange={(fn) => updateActive(fn)} />
+        ) : null}
+
+        {world.cards.length === 0 && inner === "cards" ? (
+          <Empty icon="☗" title="还没有人物" />
+        ) : null}
+      </div>
+    </div>
+
+      {dialog ? (
+        <ConfirmDialog
+          title={dialog === "delete" ? `删除世界「${world.name}」` : "清除所有对话"}
+          desc={
+            dialog === "delete"
+              ? "这个世界里的全部对话、人物卡、世界书都会一起删掉，无法恢复。"
+              : `「${world.name}」里的对话会被全部清空，人物卡和世界书保留。`
+          }
+          confirmLabel={dialog === "delete" ? "删除世界" : "清除对话"}
+          skip={skip}
+          onSkipChange={setSkip}
+          onConfirm={confirmNow}
+          onCancel={() => setDialog(null)}
+        />
+      ) : null}
+    </>
+  );
+}
