@@ -448,7 +448,6 @@ export function WriteView({ store }: { store: Store }) {
               <input
                 className="input"
                 value={world.params.tone.join(", ")}
-                placeholder="潮湿, 克制, 暗涌"
                 onChange={(e) =>
                   setParams({
                     tone: e.target.value
