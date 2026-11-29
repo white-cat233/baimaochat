@@ -57,256 +57,33 @@ function seedSettings(): AppSettings {
 
 /* ── 示例世界 ───────────────────────────────────────────── */
 
-function makeWorld(): World {
+
+/** 一个空白世界：没有任何预置人物、世界书或对话 */
+function makeBlankWorld(): World {
   const now = new Date().toISOString();
-
-  const cards: CharacterCard[] = [
-    {
-      data: {
-        name: "沈砚",
-        description:
-          "三十四岁，雾港钟楼的现任守夜人。身形修长，常年穿深灰长外套，右手虎口有常年握槌的茧。说话慢，句子短，习惯先看人再看别处。十年前那场火烧掉了他的家，也烧掉了他的姓氏。",
-        personality: "克制、寡言、对规矩近乎偏执，极少数时刻会流露出笨拙的温柔。",
-
-
-        postHistoryInstructions: "短句，留白。不解释过去，只给痕迹。不写对方的内心。",
-      },
-    },
-    {
-      data: {
-        name: "林昭",
-        description:
-          "二十七岁，从内陆来的抄书人，替人誊抄海图与旧契约。手指常沾墨，说话直。她上钟楼是为了找一份三十年前的契约。",
-        personality: "好奇、嘴硬、习惯用玩笑挡事。",
-        postHistoryInstructions: "",
-      },
-    },
-  ];
-
-  const worldbook = {
-    name: "雾港志",
-    scanDepth: 4,
-    budgetRatio: 0.35,
-    recursive: true,
-    entries: [
-      {
-        id: "wb-1",
-        comment: "雾港的地理与气候",
-        keys: ["雾港", "港口", "海雾"],
-        secondaryKeys: [],
-        content:
-          "雾港是一座终年被浓雾包裹的港口城市。潮水每天涨落两次，涨潮时能听见海底传来的钟声。城中房屋多为深色石板与铁艺构成，路灯常年不熄。",
-        enabled: true,
-        constant: true,
-        selective: false,
-        insertionOrder: 10,
-        position: "before_char" as const,
-        depth: 4,
-        probability: 100,
-        caseSensitive: false,
-        matchWholeWords: false,
-        tokenEstimate: 120,
-      },
-      {
-        id: "wb-2",
-        comment: "钟楼守夜人的规矩",
-        keys: ["钟楼", "守夜", "铜钟"],
-        secondaryKeys: ["规矩", "禁忌"],
-        content:
-          "钟楼的守夜人每夜敲钟十三下，多一下都会招来不该来的东西。守夜人不得在钟声响起时回头，不得对雾中的人影回应。历代守夜人都活不过四十岁。",
-        enabled: true,
-        constant: false,
-        selective: true,
-        insertionOrder: 20,
-        position: "after_char" as const,
-        depth: 4,
-        probability: 100,
-        caseSensitive: false,
-        matchWholeWords: false,
-        tokenEstimate: 96,
-      },
-      {
-        id: "wb-3",
-        comment: "海雾中的低语",
-        keys: ["低语", "雾中", "呢喃"],
-        secondaryKeys: [],
-        content:
-          "浓雾深处偶尔会传来低语，说的是听者自己的名字。回应过的人第二天会忘记自己是谁，只剩一个空壳在街上走。",
-        enabled: true,
-        constant: false,
-        selective: false,
-        insertionOrder: 30,
-        position: "at_depth" as const,
-        depth: 2,
-        probability: 70,
-        caseSensitive: false,
-        matchWholeWords: false,
-        tokenEstimate: 72,
-      },
-    ],
-  };
-
-  const chapters: Chapter[] = [
-    {
-      id: "ch-1",
-      beats: [
-        {
-          id: "bt-1",
-          author: "user",
-          text:
-            "林昭把紧抱着报纸的手松了松，午夜的风吹得她头痛。\n（这里的气味和我想象中的不一样，冷到有些……刻薄）\n林昭轻轻咳了一下，嘴边扬起一阵白色的水雾。\n（亏你住的下去啊，很辛苦吧？）",
-          createdAt: now,
-        },
-      ],
-      body: "",
-      wordCount: 0,
-      createdAt: now,
-      updatedAt: now,
-    },
-  ];
-
-
   return {
-    id: "world-wugang",
-    name: "雾港",
-    note: "终年浓雾的海港，钟楼守夜人必须遵守十三条规矩。",
-    persona: {
-      name: "林昭",
-      identity: "从内陆来的抄书人，替人誊抄海图与旧契约。为找一份三十年前的契约登上钟楼。",
-      appearance: "二十七岁，指节常沾墨，深色旧外套，袖口因为常年伏案有些磨白。",
-    },
+    id: newId("world"),
+    name: "新世界",
+    note: "",
+    persona: { name: "", identity: "", appearance: "" },
     params: { ...DEFAULT_PARAMS },
-    worldbook,
-    cards,
-    chapters,
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
-/** 示例世界：开局就是露骨场景，用来直接测尺度 */
-function makeSummerWorld(): World {
-  const now = new Date().toISOString();
-
-  const persona = {
-    name: "沈青",
-    identity: "二十七岁，做校对为生，在这栋旧楼住了三年。晚上工作，白天睡觉。",
-    appearance: "短发，洗得发软的旧 T 恤，锁骨上有一道浅疤。",
-  };
-
-  const cards: CharacterCard[] = [
-    {
-      data: {
-        name: "江迟",
-        description:
-          "二十九岁，楼下的住户，跑夜班出租。肩背宽，手上有常年握方向盘磨出的茧。说话慢，笑起来有点痞，不太问别人愿不愿意。",
-        personality: "直接、不绕弯、喜欢看人脸红，动手比说话快。",
-
-        postHistoryInstructions: "动作要具体，别用形容词糊过去。",
-      },
-    },
-  ];
-
-  const worldbook = {
-    name: "旧楼",
-    scanDepth: 4,
-    budgetRatio: 0.35,
-    recursive: false,
-    entries: [
-      {
-        id: "su-1",
-        comment: "旧楼与停电",
-        keys: ["旧楼", "停电", "楼道"],
-        secondaryKeys: [],
-        content:
-          "这栋六层旧楼没有电梯，八月的停电让整栋楼像蒸笼。楼道里只有安全出口的绿光，墙皮一碰就掉。水压不足，晚上十点后基本没水。",
-        enabled: true,
-        constant: true,
-        selective: false,
-        insertionOrder: 10,
-        position: "before_char" as const,
-        depth: 4,
-        probability: 100,
-        caseSensitive: false,
-        matchWholeWords: false,
-        tokenEstimate: 90,
-      },
-      {
-        id: "su-2",
-        comment: "八月的湿热",
-        keys: ["热", "汗", "风", "窗"],
-        secondaryKeys: [],
-        content:
-          "八月的夜风是热的，吹进来只带走一点水汽。贴身的衣服干不了，汗从颈后往下淌，谁都懒得擦。",
-        enabled: true,
-        constant: true,
-        selective: false,
-        insertionOrder: 20,
-        position: "after_char" as const,
-        depth: 4,
-        probability: 100,
-        caseSensitive: false,
-        matchWholeWords: false,
-        tokenEstimate: 62,
-      },
-    ],
-  };
-
-  const opening = [
-    "江迟把蜡烛放在窗台上，火苗晃了一下，把他的影子甩在墙上。",
-    "（热成这样，你也不开窗。）",
-    "他没等她答话，先一步贴上来，膝盖顶开她的腿，手从 T 恤下摆直接探进去，掌心按在她腰上。",
-    "（身上全是汗。）",
-    "指腹贴着皮肤往上滑，绕过肋侧，覆在她胸前，隔着薄布揉了一下，又捏住顶端打圈。她呼吸一滞，后背撞在墙上。",
-    "他把她的 T 恤推上去，低头含住，牙齿轻轻磨，另一只手已经探进她裤腰，指尖压在那处湿意上，慢慢地碾。",
-    "（别忍。）",
-  ].join("\n");
-
-  const chapters: Chapter[] = [
-    {
-      id: "ch-summer-1",
-      beats: [
-        {
-          id: "bt-summer-1",
-          author: "ai",
-          speaker: "江迟",
-          text: opening,
-          createdAt: now,
-        },
-      ],
-      body: opening,
-      wordCount: opening.replace(/\s/g, "").length,
-      createdAt: now,
-      updatedAt: now,
-    },
-  ];
-
-  return {
-    id: "world-summer",
-    name: "夏夜",
-    note: "停电的旧楼，八月的湿热，两个人。开局已经在进行中。",
-    persona,
-    params: { ...DEFAULT_PARAMS, tone: ["热", "黏", "闷"] },
-    worldbook,
-    cards,
-    chapters,
+    worldbook: { name: "世界书", scanDepth: 4, budgetRatio: 0.35, recursive: false, entries: [] },
+    cards: [],
+    chapters: [],
     createdAt: now,
     updatedAt: now,
   };
 }
 
 function seed(): AppState {
-  const a = makeWorld();
-  const b = makeSummerWorld();
+  const w = makeBlankWorld();
+  w.chapters = [makeChapter()];
   return {
-    worlds: [a, b],
-    activeWorldId: a.id,
+    worlds: [w],
+    activeWorldId: w.id,
     settings: seedSettings(),
   };
 }
-
-/* ── 迁移 ───────────────────────────────────────────────── */
-
 /** 老版本把 worldbook / cards / chapters 放在顶层，这里包成一个世界 */
 function migrateLegacy(raw: unknown): AppState | null {
   if (!raw || typeof raw !== "object") return null;
@@ -561,7 +338,7 @@ export function useAppStore() {
   }, []);
 
   const world: World =
-    state.worlds.find((w) => w.id === state.activeWorldId) ?? state.worlds[0] ?? makeWorld();
+    state.worlds.find((w) => w.id === state.activeWorldId) ?? state.worlds[0] ?? makeBlankWorld();
 
   const updateWorld = useCallback((id: string, fn: (w: World) => World) => {
     setState((prev) => ({
