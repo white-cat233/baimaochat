@@ -115,7 +115,17 @@ export function WorldView({ store }: { store: Store }) {
               onChange={(e) => patchWorld({ name: e.target.value })}
             />
           </Field>
-          <Field label="语气关键词" hint="逗号分隔，写进模型上下文">
+          <Field
+              label={
+                <>
+                  语气关键词
+                  <span className="q" title="故事的整体风格，例如冰冷、潮湿、温暖等">
+                    ?
+                  </span>
+                </>
+              }
+              hint="逗号分隔，写进模型上下文"
+            >
             <input
               className="input"
               value={world.params.tone.join(", ")}

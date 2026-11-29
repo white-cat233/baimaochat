@@ -444,7 +444,17 @@ export function WriteView({ store }: { store: Store }) {
               onChange={(v) => setParams({ temperature: v })}
             />
 
-            <Field label="语气关键词" hint="逗号分隔，跟世界绑定">
+            <Field
+              label={
+                <>
+                  语气关键词
+                  <span className="q" title="故事的整体风格，例如冰冷、潮湿、温暖等">
+                    ?
+                  </span>
+                </>
+              }
+              hint="逗号分隔，跟世界绑定"
+            >
               <input
                 className="input"
                 value={world.params.tone.join(", ")}
