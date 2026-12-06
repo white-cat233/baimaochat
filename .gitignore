@@ -23,3 +23,6 @@ electron/*.png
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# 调试用的数据快照，绝不要提交
+state-dump.json
