@@ -2,6 +2,7 @@ import { useState } from "react";
 import { confirmSkip } from "../confirm-state";
 import type { Store } from "../store";
 import type { World } from "../types";
+import { splitList } from "../format";
 import { worldLabel } from "../world";
 import { Button, ConfirmDialog, Empty, Field, Panel, Tag } from "../ui";
 import { CardsView, GenderPick } from "./CardsView";
@@ -151,21 +152,14 @@ export function WorldView({ store }: { store: Store }) {
               }
               hint="逗号分隔，写进模型上下文"
             >
-            <input
-              className="input"
-              value={world.params.tone.join(", ")}
-              onChange={(e) =>
-                patchWorld({
-                  params: {
-                    ...world.params,
-                    tone: e.target.value
-                      .split(",")
-                      .map((s) => s.trim())
-                      .filter(Boolean),
-                  },
-                })
-              }
-            />
+              <input
+                key={world.id}
+                className="input"
+                defaultValue={world.params.tone.join(", ")}
+                onChange={(e) =>
+                  patchWorld({ params: { ...world.params, tone: splitList(e.target.value) } })
+                }
+              />
           </Field>
 
           <Field label="简介" hint="AI 不可见">

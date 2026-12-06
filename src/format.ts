@@ -62,3 +62,12 @@ export const STYLE_SAMPLE: Record<DialogueStyle, string> = {
   "（）": "（你回来了。）她把伞靠在门边，没有看他。\n（我以为你不会来。）",
   "「」": "「你回来了。」她把伞靠在门边，没有看他。\n「我以为你不会来。」",
 };
+
+
+/** 把「a, b，c、d」这类输入拆成数组，中英文标点都认 */
+export function splitList(s: string): string[] {
+  return s
+    .split(/[,，、;；\n]/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { World, WorldbookEntry } from "../types";
+import { splitList } from "../format";
 import { Button, Check, Empty, Field, Panel, Slider, Tag } from "../ui";
 
 export function WorldbookView({
@@ -149,13 +150,10 @@ export function WorldbookView({
 
               <Field label="触发词" hint="逗号分隔，正文里出现就注入">
                 <input
+                  key={entry.id}
                   className="input"
-                  value={entry.keys.join(", ")}
-                  onChange={(e) =>
-                    update({
-                      keys: e.target.value.split(/[,，、;；]/).map((s) => s.trim()).filter(Boolean),
-                    })
-                  }
+                  defaultValue={entry.keys.join(", ")}
+                  onChange={(e) => update({ keys: splitList(e.target.value) })}
                 />
               </Field>
 

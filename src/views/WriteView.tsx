@@ -3,6 +3,7 @@ import { ApiError, buildMessages, streamChat } from "../api";
 import { parseBeat, tidyDialogue } from "../format";
 import type { Store } from "../store";
 import type { Beat, Chapter } from "../types";
+import { splitList } from "../format";
 import { worldLabel } from "../world";
 import { Button, Empty, Field, Panel, Slider, Tag } from "../ui";
 
@@ -456,18 +457,12 @@ export function WriteView({ store }: { store: Store }) {
               }
               hint="逗号分隔，跟世界绑定"
             >
-              <input
-                className="input"
-                value={world.params.tone.join(", ")}
-                onChange={(e) =>
-                  setParams({
-                    tone: e.target.value
-                      .split(",")
-                      .map((s) => s.trim())
-                      .filter(Boolean),
-                  })
-                }
-              />
+                <input
+                  key={world.id}
+                  className="input"
+                  defaultValue={world.params.tone.join(", ")}
+                  onChange={(e) => setParams({ tone: splitList(e.target.value) })}
+                />
             </Field>
           </div>
         </Panel>
