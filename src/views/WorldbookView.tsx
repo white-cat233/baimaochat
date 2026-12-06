@@ -157,7 +157,16 @@ export function WorldbookView({
                 />
               </Field>
 
-              <Field label="内容" hint="会被塞进 AI 的上下文">
+              <Field
+                label={
+                  <>
+                    内容
+                    <span className="q" title="AI 只能看到内容，写的时候请把主体带上">
+                      ?
+                    </span>
+                  </>
+                }
+              >
                 <textarea
                   className="textarea"
                   style={{ minHeight: 140 }}
