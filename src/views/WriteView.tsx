@@ -3,6 +3,7 @@ import { ApiError, buildMessages, streamChat } from "../api";
 import { parseBeat, tidyDialogue } from "../format";
 import type { Store } from "../store";
 import type { Beat, Chapter } from "../types";
+import { worldLabel } from "../world";
 import { Button, Empty, Field, Panel, Slider, Tag } from "../ui";
 
 function BeatBody({ text, highlight }: { text: string; highlight: boolean }) {
@@ -192,7 +193,7 @@ export function WriteView({ store }: { store: Store }) {
             >
               {state.worlds.map((w) => (
                 <option key={w.id} value={w.id}>
-                  {w.name}
+                  {worldLabel(w)}
                 </option>
               ))}
             </select>

@@ -65,7 +65,7 @@ function makeBlankWorld(): World {
     id: newId("world"),
     name: "新世界",
     note: "",
-    persona: { name: "", identity: "", appearance: "" },
+    persona: { name: "", gender: "", identity: "", appearance: "" },
     params: { ...DEFAULT_PARAMS },
     worldbook: { name: "世界书", scanDepth: 4, budgetRatio: 0.35, recursive: false, entries: [] },
     cards: [],
@@ -119,6 +119,7 @@ function migrateLegacy(raw: unknown): AppState | null {
     note: "从旧数据迁移",
     persona: {
       name: cards[1]?.data.name ?? "我",
+      gender: "",
       identity: "",
       appearance: "",
     },
@@ -360,14 +361,14 @@ export function useAppStore() {
   const addWorld = useCallback(() => {
     const now = new Date().toISOString();
     const draft: Pick<World, "persona"> = {
-      persona: { name: "", identity: "", appearance: "" },
+      persona: { name: "", gender: "", identity: "", appearance: "" },
     };
     const w: World = {
       id: newId("world"),
-      name: `新世界 ${state.worlds.length + 1}`,
+      name: "",
       note: "",
       persona: draft.persona,
-      params: { ...DEFAULT_PARAMS },
+      params: { ...DEFAULT_PARAMS, tone: [] },
       worldbook: { name: "世界书", scanDepth: 4, budgetRatio: 0.35, recursive: false, entries: [] },
       cards: [],
       chapters: [makeChapter()],

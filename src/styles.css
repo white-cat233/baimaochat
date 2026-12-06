@@ -1292,3 +1292,30 @@ input[type="range"] {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+
+/* 拖拽排序 */
+.list-item[draggable="true"] {
+  cursor: grab;
+}
+
+.list-item.dragging {
+  opacity: 0.45;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.drag-handle {
+  flex: 0 0 auto;
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: -2px;
+  opacity: 0.6;
+  cursor: grab;
+  user-select: none;
+}
+
+.list-item:hover .drag-handle {
+  opacity: 1;
+  color: var(--accent-2);
+}

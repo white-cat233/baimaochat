@@ -2,18 +2,20 @@ import { useState } from "react";
 import { confirmSkip } from "../confirm-state";
 import type { Store } from "../store";
 import type { World } from "../types";
+import { worldLabel } from "../world";
 import { Button, ConfirmDialog, Empty, Field, Panel, Tag } from "../ui";
-import { CardsView } from "./CardsView";
+import { CardsView, GenderPick } from "./CardsView";
 import { WorldbookView } from "./WorldbookView";
 
 type Inner = "persona" | "worldbook" | "cards";
 type Danger = "delete" | "clear";
 
 export function WorldView({ store }: { store: Store }) {
-  const { state, world, addWorld, removeWorld, setActiveWorld, updateActive, clearChats } = store;
+  const { state, world, patch, addWorld, removeWorld, setActiveWorld, updateActive, clearChats } = store;
   const [inner, setInner] = useState<Inner>("persona");
   const [dialog, setDialog] = useState<Danger | null>(null);
   const [skip, setSkip] = useState(false);
+  const [dragId, setDragId] = useState<string | null>(null);
 
   function patchWorld(next: Partial<World>) {
     updateActive((w) => ({ ...w, ...next }));
@@ -64,11 +66,34 @@ export function WorldView({ store }: { store: Store }) {
             return (
               <button
                 key={w.id}
-                className={w.id === world.id ? "list-item active" : "list-item"}
+                draggable
+                onDragStart={() => setDragId(w.id)}
+                onDragEnd={() => setDragId(null)}
+                onDragOver={(ev) => ev.preventDefault()}
+                onDrop={() => {
+                  if (!dragId || dragId === w.id) return;
+                  const list = [...state.worlds];
+                  const from = list.findIndex((x) => x.id === dragId);
+                  const to = list.findIndex((x) => x.id === w.id);
+                  if (from < 0 || to < 0) return;
+                  const [moved] = list.splice(from, 1);
+                  list.splice(to, 0, moved);
+                  patch({ worlds: list });
+                  setDragId(null);
+                }}
+                className={[
+                  "list-item",
+                  w.id === world.id ? "active" : "",
+                  dragId === w.id ? "dragging" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 onClick={() => setActiveWorld(w.id)}
+                title="拖动可调整顺序"
               >
+                <span className="drag-handle">⋮⋮</span>
                 <span className="list-main">
-                  <span className="list-title">{w.name}</span>
+                  <span className="list-title">{worldLabel(w)}</span>
                   <span className="list-desc">
                     {w.note || `${cardCount} 个人物 · ${w.chapters.length} 段对话`}
                   </span>
@@ -85,7 +110,7 @@ export function WorldView({ store }: { store: Store }) {
       {/* 右：当前世界 */}
       <div>
         <Panel
-          title={`世界 · ${world.name}`}
+          title={`世界 · ${worldLabel(world)}`}
           actions={
             <>
               <Button
@@ -182,7 +207,23 @@ export function WorldView({ store }: { store: Store }) {
                   }
                 />
               </Field>
-              <Field label="身份" hint="职业、来历、和这个世界的关联">
+              <Field
+                label={
+                  <>
+                    性别
+                    <span className="q" title="留空 AI 将不知道您的性别">
+                      ?
+                    </span>
+                  </>
+                }
+              >
+                <GenderPick
+                  value={world.persona.gender}
+                  onChange={(g) => patchWorld({ persona: { ...world.persona, gender: g } })}
+                />
+              </Field>
+
+              <Field label="身份" hint="角色故事/角色设定">
                 <textarea
                   className="textarea"
                   style={{ minHeight: 90 }}
@@ -192,7 +233,7 @@ export function WorldView({ store }: { store: Store }) {
                   }
                 />
               </Field>
-              <Field label="外貌" hint="别人一眼能看到的东西">
+              <Field label="外貌">
                 <textarea
                   className="textarea"
                   style={{ minHeight: 80 }}

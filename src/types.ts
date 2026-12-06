@@ -63,6 +63,7 @@ export interface Worldbook {
 
 export interface CharacterCardData {
   name: string;
+  gender: Gender;
   /** 人设：身份、背景、外貌、说话习惯 */
   description: string;
   /** 性格摘要，一两句 */
@@ -72,6 +73,8 @@ export interface CharacterCardData {
 }
 
 export interface CharacterCard {
+  /** 名字可以为空，列表靠这个 id 区分 */
+  id: string;
   data: CharacterCardData;
 }
 
@@ -122,11 +125,15 @@ export interface GenerationParams {
 // ─────────────────────────────────────────────
 
 /** 你在这个世界里扮演谁 */
+/** 性别：空着就不告诉模型，由它自己从描写里推断 */
+export type Gender = "" | "male" | "female";
+
 export interface Persona {
   name: string;
-  /** 身份：职业、来历、和这个世界的关联 */
+  gender: Gender;
+  /** 角色故事 / 角色设定 */
   identity: string;
-  /** 外貌：别人一眼能看到的东西 */
+  /** 外貌 */
   appearance: string;
 }
 

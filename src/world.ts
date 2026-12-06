@@ -1,10 +1,20 @@
 import type { CharacterCard, World } from "./types";
 
-/** 造一张空白人物卡 */
+function newId() {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `card-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+}
+
+/** 造一张空白人物卡（名字、性别都留空） */
 export function makeCard(name: string, description = ""): CharacterCard {
   return {
+    id: newId(),
     data: {
       name: name.trim(),
+      gender: "",
       description: description.trim(),
       personality: "",
       postHistoryInstructions: "",
@@ -25,4 +35,10 @@ export function appendCharacter(world: World, name: string, description = ""): W
     cards: [...world.cards, makeCard(n, description)],
     updatedAt: new Date().toISOString(),
   };
+}
+
+
+/** 世界名为空时，界面上用它代替 */
+export function worldLabel(w: { name: string }): string {
+  return w.name.trim() || "未命名世界";
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { setFullscreen } from "./desktop";
 import { useAppStore } from "./store";
+import { worldLabel } from "./world";
 import { Tag } from "./ui";
 import { ExportView } from "./views/ExportView";
 import { ImportView } from "./views/ImportView";
@@ -63,7 +64,7 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="sidebar-foot">世界：{world.name}</div>
+        <div className="sidebar-foot">世界：{worldLabel(world)}</div>
       </aside>
 
       <main className="main">

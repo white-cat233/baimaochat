@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { Store } from "../store";
 import type { CharacterCard, World, WorldbookEntry } from "../types";
+import { worldLabel } from "../world";
 import { Button, Empty, Panel, Tag } from "../ui";
 
 type Kind = "world" | "character" | "worldbook-entry" | "unknown";
@@ -222,7 +223,7 @@ export function ImportView({ store }: { store: Store }) {
           >
             {state.worlds.map((w) => (
               <option key={w.id} value={w.id}>
-                {w.name}
+                {worldLabel(w)}
               </option>
             ))}
           </select>

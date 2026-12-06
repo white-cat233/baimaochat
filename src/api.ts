@@ -53,7 +53,9 @@ export function pickEntries(worldbook: Worldbook, recentText: string, limit = 8)
 
 function cardBlock(card: CharacterCard): string {
   const d = card.data;
-  const lines = [`名字：${d.name}`, `设定：${d.description}`];
+  const lines = [`名字：${d.name || "（未命名）"}`];
+  if (d.gender) lines.push(`性别：${d.gender === "male" ? "男" : "女"}`);
+  if (d.description) lines.push(`设定：${d.description}`);
   if (d.personality) lines.push(`性格：${d.personality}`);
   if (d.postHistoryInstructions) lines.push(`写法要求：${d.postHistoryInstructions}`);
   return lines.join("\n");
@@ -75,6 +77,7 @@ export function buildSystemPrompt(opts: {
 
   // —— 身份：全部从当前世界取，没有一个字是写死的 ——
   const meLine = [`对方在扮演「${me.name || "（未填名字）"}」`];
+  if (me.gender) meLine.push(`性别：${me.gender === "male" ? "男" : "女"}`);
   if (me.identity) meLine.push(`身份：${me.identity.replace(/[。.；;]+$/, "")}`);
   if (me.appearance) meLine.push(`外貌：${me.appearance.replace(/[。.；;]+$/, "")}`);
 

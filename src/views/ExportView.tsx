@@ -8,13 +8,14 @@ import {
 } from "../desktop";
 import type { Store } from "../store";
 import type { World } from "../types";
+import { worldLabel } from "../world";
 import { Button, Empty, Panel, Tag } from "../ui";
 
 type Picked = Record<string, { cards: string[]; entries: string[] }>;
 
 function worldFile(w: World) {
   return {
-    name: `${w.name}-世界.json`,
+    name: `${worldLabel(w)}-世界.json`,
     content: JSON.stringify({ type: "world", version: 1, world: w }, null, 2),
   };
 }
@@ -23,7 +24,7 @@ function cardFile(w: World, name: string) {
   const card = w.cards.find((c) => c.data.name === name);
   if (!card) return null;
   return {
-    name: `${w.name}-人物卡-${name}.json`,
+    name: `${worldLabel(w)}-人物卡-${name}.json`,
     content: JSON.stringify({ type: "character", version: 1, world: w.name, card }, null, 2),
   };
 }
@@ -32,7 +33,7 @@ function entryFile(w: World, id: string) {
   const entry = w.worldbook.entries.find((e) => e.id === id);
   if (!entry) return null;
   return {
-    name: `${w.name}-世界书-${entry.comment || entry.id}.json`,
+    name: `${worldLabel(w)}-世界书-${entry.comment || entry.id}.json`,
     content: JSON.stringify(
       { type: "worldbook-entry", version: 1, world: w.name, entry },
       null,
@@ -158,7 +159,7 @@ export function ExportView({ store }: { store: Store }) {
             disabled={busy || !whole}
             onClick={() => whole && run([worldFile(whole)])}
           >
-            导出整个「{whole?.name ?? "—"}」
+            导出整个「{whole ? worldLabel(whole) : "—"}」
           </Button>
         </div>
         <p className="note" style={{ marginBottom: 0 }}>
@@ -192,7 +193,7 @@ export function ExportView({ store }: { store: Store }) {
                   }}
                 >
                   <div className="row" style={{ alignItems: "center", marginBottom: 8 }}>
-                    <b style={{ fontSize: 14 }}>{w.name}</b>
+                    <b style={{ fontSize: 14 }}>{worldLabel(w)}</b>
                     {total > 0 ? <Tag tone="accent">选中 {total}</Tag> : null}
                   </div>
 

@@ -11,6 +11,7 @@ export function WorldbookView({
 }) {
   const entries = world.worldbook.entries;
   const [activeId, setActiveId] = useState<string>(entries[0]?.id ?? "");
+  const [dragId, setDragId] = useState<string | null>(null);
   const entry = entries.find((e) => e.id === activeId) ?? entries[0];
 
   function update(next: Partial<WorldbookEntry>) {
@@ -28,7 +29,7 @@ export function WorldbookView({
     const id = `wb-${Date.now()}`;
     const next: WorldbookEntry = {
       id,
-      comment: "新条目",
+      comment: "",
       keys: [],
       secondaryKeys: [],
       content: "",
@@ -48,6 +49,20 @@ export function WorldbookView({
       worldbook: { ...w.worldbook, entries: [...w.worldbook.entries, next] },
     }));
     setActiveId(id);
+  }
+
+  function onDrop(targetId: string) {
+    if (!dragId || dragId === targetId) return;
+    onChange((w) => {
+      const list = [...w.worldbook.entries];
+      const from = list.findIndex((e) => e.id === dragId);
+      const to = list.findIndex((e) => e.id === targetId);
+      if (from < 0 || to < 0) return w;
+      const [moved] = list.splice(from, 1);
+      list.splice(to, 0, moved);
+      return { ...w, worldbook: { ...w.worldbook, entries: list } };
+    });
+    setDragId(null);
   }
 
   function remove(id: string) {
@@ -81,9 +96,22 @@ export function WorldbookView({
             entries.map((e) => (
               <button
                 key={e.id}
-                className={e.id === entry?.id ? "list-item active" : "list-item"}
+                draggable
+                onDragStart={() => setDragId(e.id)}
+                onDragEnd={() => setDragId(null)}
+                onDragOver={(ev) => ev.preventDefault()}
+                onDrop={() => onDrop(e.id)}
+                className={[
+                  "list-item",
+                  e.id === entry?.id ? "active" : "",
+                  dragId === e.id ? "dragging" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 onClick={() => setActiveId(e.id)}
+                title="拖动可调整顺序"
               >
+                <span className="drag-handle">⋮⋮</span>
                 <span className="list-main">
                   <span className="list-title">{e.comment || "（未命名）"}</span>
                   <span className="list-desc">
@@ -116,6 +144,7 @@ export function WorldbookView({
                   value={entry.comment}
                   onChange={(e) => update({ comment: e.target.value })}
                 />
+                <span className="note">AI 看不到你的备注名，请写清楚什么是什么</span>
               </Field>
 
               <Field label="触发词" hint="逗号分隔，正文里出现就注入">
