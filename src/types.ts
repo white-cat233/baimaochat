@@ -137,6 +137,15 @@ export interface Persona {
   appearance: string;
 }
 
+/** 网状引用：把几条世界书绑成一组，其中一条被触发时，整组一起注入 */
+export interface EntryGroup {
+  id: string;
+  /** 组名，可改，只给你自己看 */
+  name: string;
+  /** 组内条目的 id */
+  entryIds: string[];
+}
+
 export interface World {
   id: string;
   name: string;
@@ -148,6 +157,8 @@ export interface World {
   params: GenerationParams;
   worldbook: Worldbook;
   cards: CharacterCard[];
+  /** 网状引用分组 */
+  groups: EntryGroup[];
   chapters: Chapter[];
   createdAt: string;
   updatedAt: string;

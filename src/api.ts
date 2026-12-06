@@ -12,10 +12,12 @@ import type {
   AppSettings,
   Chapter,
   CharacterCard,
+  EntryGroup,
   GenerationParams,
   ProviderCfg,
   World,
   Worldbook,
+  WorldbookEntry,
 } from "./types";
 
 export interface ChatMessage {
@@ -35,18 +37,54 @@ export class ApiError extends Error {
 
 /* ── 世界书命中 ─────────────────────────────────────────── */
 
-export function pickEntries(worldbook: Worldbook, recentText: string, limit = 8) {
-  const lower = recentText.toLowerCase();
-  const hits = worldbook.entries.filter((e) => {
-    if (!e.enabled) return false;
-    if (e.constant) return true;
-    if (e.keys.length === 0) return false;
-    const keyHit = e.keys.some((k) => k && lower.includes(k.toLowerCase()));
-    if (!keyHit) return false;
-    if (!e.selective || e.secondaryKeys.length === 0) return true;
-    return e.secondaryKeys.some((k) => k && lower.includes(k.toLowerCase()));
-  });
-  return hits.sort((a, b) => a.insertionOrder - b.insertionOrder).slice(0, limit);
+export function pickEntries(
+  worldbook: Worldbook,
+  recentText: string,
+  opts: { groups?: EntryGroup[]; recursive?: boolean; limit?: number } = {}
+) {
+  const limit = opts.limit ?? 8;
+  const groups = opts.groups ?? [];
+  const recursive = opts.recursive ?? false;
+
+  const selected = new Map<string, WorldbookEntry>();
+  let scanText = recentText;
+  // 不开递归只扫一轮；开了最多两轮，防止连锁爆炸
+  const maxRounds = recursive ? 2 : 1;
+
+  for (let round = 0; round < maxRounds; round++) {
+    const lower = scanText.toLowerCase();
+    const fresh = worldbook.entries.filter((e) => {
+      if (!e.enabled) return false;
+      if (selected.has(e.id)) return false;
+      // 常驻只在第一轮加，不然每轮都算一次新人
+      if (e.constant) return round === 0;
+      if (e.keys.length === 0) return false;
+      const keyHit = e.keys.some((k) => k && lower.includes(k.toLowerCase()));
+      if (!keyHit) return false;
+      if (!e.selective || e.secondaryKeys.length === 0) return true;
+      return e.secondaryKeys.some((k) => k && lower.includes(k.toLowerCase()));
+    });
+    if (fresh.length === 0) break;
+    for (const e of fresh) selected.set(e.id, e);
+
+    // 网状引用：命中的条目，把同组的其它条目一起带上
+    for (const g of groups) {
+      if (!g.entryIds.some((id) => selected.has(id))) continue;
+      for (const id of g.entryIds) {
+        if (selected.has(id)) continue;
+        const e = worldbook.entries.find((x) => x.id === id);
+        if (e && e.enabled) selected.set(id, e);
+      }
+    }
+
+    if (!recursive) break;
+    scanText =
+      recentText + "\n" + [...selected.values()].map((e) => e.content).join("\n");
+  }
+
+  return [...selected.values()]
+    .sort((a, b) => a.insertionOrder - b.insertionOrder)
+    .slice(0, limit);
 }
 
 /* ── 系统提示词 ─────────────────────────────────────────── */
@@ -71,7 +109,10 @@ export function buildSystemPrompt(opts: {
   const me = world.persona;
   const npcs = world.cards.filter((c) => c.data.name !== me.name);
 
-  const entries = pickEntries(world.worldbook, recentText);
+  const entries = pickEntries(world.worldbook, recentText, {
+    groups: world.groups,
+    recursive: world.worldbook.recursive,
+  });
 
   const parts: string[] = [];
 

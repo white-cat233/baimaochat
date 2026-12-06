@@ -6,9 +6,10 @@ import { splitList } from "../format";
 import { worldLabel } from "../world";
 import { Button, ConfirmDialog, Empty, Field, Panel, Tag } from "../ui";
 import { CardsView, GenderPick } from "./CardsView";
+import { GroupsView } from "./GroupsView";
 import { WorldbookView } from "./WorldbookView";
 
-type Inner = "persona" | "worldbook" | "cards";
+type Inner = "persona" | "worldbook" | "cards" | "groups";
 type Danger = "delete" | "clear";
 
 export function WorldView({ store }: { store: Store }) {
@@ -182,6 +183,9 @@ export function WorldView({ store }: { store: Store }) {
           <Button size="sm" variant={inner === "cards" ? "primary" : "default"} onClick={() => setInner("cards")}>
             人物卡 {world.cards.filter((c) => c.data.name !== world.persona.name).length}
           </Button>
+          <Button size="sm" variant={inner === "groups" ? "primary" : "default"} onClick={() => setInner("groups")}>
+            网状引用 {world.groups.length}
+          </Button>
         </div>
 
         {inner === "persona" ? (
@@ -250,6 +254,9 @@ export function WorldView({ store }: { store: Store }) {
 
         {inner === "cards" ? (
           <CardsView world={world} onChange={(fn) => updateActive(fn)} />
+        ) : null}
+        {inner === "groups" ? (
+          <GroupsView world={world} onChange={(fn) => updateActive(fn)} />
         ) : null}
 
         {world.cards.length === 0 && inner === "cards" ? (

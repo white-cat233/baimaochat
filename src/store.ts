@@ -69,6 +69,7 @@ function makeBlankWorld(): World {
     params: { ...DEFAULT_PARAMS },
     worldbook: { name: "世界书", scanDepth: 4, budgetRatio: 0.35, recursive: false, entries: [] },
     cards: [],
+    groups: [],
     chapters: [],
     createdAt: now,
     updatedAt: now,
@@ -126,6 +127,7 @@ function migrateLegacy(raw: unknown): AppState | null {
     params: { ...DEFAULT_PARAMS },
     worldbook: old.worldbook as World["worldbook"],
     cards,
+    groups: [],
     chapters,
     createdAt: now,
     updatedAt: now,
@@ -162,6 +164,7 @@ function normalize(parsed: Partial<AppState>): AppState {
     worlds: (parsed.worlds ?? base.worlds).map((w) => ({
       ...w,
       params: clampParams(w.params),
+      groups: Array.isArray(w.groups) ? w.groups : [],
     })),
     settings: {
       ...base.settings,
@@ -371,6 +374,7 @@ export function useAppStore() {
       params: { ...DEFAULT_PARAMS, tone: [] },
       worldbook: { name: "世界书", scanDepth: 4, budgetRatio: 0.35, recursive: false, entries: [] },
       cards: [],
+      groups: [],
       chapters: [makeChapter()],
       createdAt: now,
       updatedAt: now,
