@@ -55,7 +55,7 @@ export default function App() {
               <span className="nav-text">{t.label}</span>
               <span className="nav-hint">
                 {t.id === "world"
-                  ? counts.cards
+                  ? counts.worlds
                   : t.id === "write"
                     ? counts.chapters
                     : ""}
