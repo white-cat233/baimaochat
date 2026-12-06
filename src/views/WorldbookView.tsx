@@ -149,9 +149,10 @@ export function WorldbookView({
               </Field>
 
               <Field label="触发词" hint="逗号分隔，正文里出现就注入">
-                <input
+                <textarea
                   key={entry.id}
-                  className="input"
+                  className="textarea"
+                  style={{ minHeight: 54, resize: "vertical" }}
                   defaultValue={entry.keys.join(", ")}
                   onChange={(e) => update({ keys: splitList(e.target.value) })}
                 />
