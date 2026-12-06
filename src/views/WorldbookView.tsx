@@ -144,7 +144,7 @@ export function WorldbookView({
                   value={entry.comment}
                   onChange={(e) => update({ comment: e.target.value })}
                 />
-                <span className="note">AI 看不到你的备注名，请写清楚什么是什么</span>
+
               </Field>
 
               <Field label="触发词" hint="逗号分隔，正文里出现就注入">
@@ -153,7 +153,7 @@ export function WorldbookView({
                   value={entry.keys.join(", ")}
                   onChange={(e) =>
                     update({
-                      keys: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
+                      keys: e.target.value.split(/[,，、;；]/).map((s) => s.trim()).filter(Boolean),
                     })
                   }
                 />
@@ -166,6 +166,7 @@ export function WorldbookView({
                   value={entry.content}
                   onChange={(e) => update({ content: e.target.value })}
                 />
+                <span className="note">AI 看不到你的备注名，请写清楚什么是什么</span>
               </Field>
 
               <div className="row" style={{ gap: 16 }}>
