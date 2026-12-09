@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, buildMessages, streamChat } from "../api";
 import { parseBeat, tidyDialogue } from "../format";
 import type { Store } from "../store";
-import type { Beat, Chapter } from "../types";
+import type { Beat, Chapter, WorldbookEntry } from "../types";
 import { splitList } from "../format";
 import { worldLabel } from "../world";
 import { Button, Empty, Field, Panel, Slider, Tag } from "../ui";
@@ -36,6 +36,7 @@ export function WriteView({ store }: { store: Store }) {
     updateBeat,
     dropBeat,
     addCharacter,
+    updateActive,
   } = store;
 
   const [chapterId, setChapterId] = useState<string>(world.chapters[0]?.id ?? "");
@@ -47,6 +48,11 @@ export function WriteView({ store }: { store: Store }) {
   const [openerSpeaker, setOpenerSpeaker] = useState("__me__");
   const [newName, setNewName] = useState("");
   const [newDesc, setNewDesc] = useState("");
+  // 概括到世界书
+  const [pickMode, setPickMode] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [pickAnchor, setPickAnchor] = useState<string | null>(null);
+  const [summarizing, setSummarizing] = useState(false);
   const aborter = useRef<AbortController | null>(null);
   const feedRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -136,6 +142,108 @@ export function WriteView({ store }: { store: Store }) {
     } finally {
       aborter.current = null;
       setStreaming(false);
+    }
+  }
+
+
+  /* ── 概括到世界书 ─────────────────────────────── */
+
+  function togglePick(id: string, shift: boolean) {
+    const ids = chapter?.beats.map((b) => b.id) ?? [];
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (shift && pickAnchor) {
+        const from = ids.indexOf(pickAnchor);
+        const to = ids.indexOf(id);
+        if (from >= 0 && to >= 0) {
+          const a = Math.min(from, to);
+          const b = Math.max(from, to);
+          for (let i = a; i <= b; i++) next.add(ids[i]);
+          setPickAnchor(id);
+          return next;
+        }
+      }
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      setPickAnchor(id);
+      return next;
+    });
+  }
+
+  function exitPick() {
+    setPickMode(false);
+    setPicked(new Set());
+    setPickAnchor(null);
+  }
+
+  async function summarizePicked() {
+    if (!provider || !chapter) return;
+    const chosen = chapter.beats.filter((b) => picked.has(b.id));
+    if (chosen.length === 0) return;
+
+    const transcript = chosen
+      .map((b) => {
+        const who = b.speaker || (b.author === "user" ? world.persona.name || "我" : "AI");
+        return `${who}：${b.text}`;
+      })
+      .join("\\n\\n");
+
+    setSummarizing(true);
+    setError(null);
+    let acc = "";
+    try {
+      await streamChat({
+        provider,
+        proxyUrl: state.settings.proxyUrl,
+        params: { ...world.params, targetLength: 300 },
+        messages: [
+          {
+            role: "system",
+            content:
+              "你要把一段角色扮演对话浓缩成一条世界书条目。\\n" +
+              "要求：\\n" +
+              "1. 只写客观事实：发生了什么、谁做了什么、确立了哪些约定或状态\\n" +
+              "2. 不写对话原文，不写心理活动，不要评价\\n" +
+              "3. 第三人称，平实陈述\\n" +
+              "4. 200 字以内，一两段\\n" +
+              "5. 直接输出内容本身，不要加标题、前缀、解释",
+          },
+          { role: "user", content: transcript },
+        ],
+        onDelta: (chunk) => {
+          acc += chunk;
+        },
+      });
+
+      const content = acc.trim();
+      if (!content) throw new Error("模型没有返回内容");
+
+      const entry: WorldbookEntry = {
+        id: `wb-${Date.now()}`,
+        comment: `概括 · ${chosen.length} 条对话`,
+        keys: [],
+        secondaryKeys: [],
+        content,
+        enabled: true,
+        constant: false,
+        selective: false,
+        insertionOrder: Math.max(0, ...world.worldbook.entries.map((e) => e.insertionOrder)) + 1,
+        position: "after_char",
+        depth: 4,
+        probability: 100,
+        caseSensitive: false,
+        matchWholeWords: false,
+      };
+
+      updateActive((w) => ({
+        ...w,
+        worldbook: { ...w.worldbook, entries: [...w.worldbook.entries, entry] },
+      }));
+      exitPick();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSummarizing(false);
     }
   }
 
@@ -242,16 +350,31 @@ export function WriteView({ store }: { store: Store }) {
                     </div>
                   ) : (
                     chapter.beats.map((b) => (
-                      <article key={b.id} className={`beat ${b.author}`}>
+                      <article
+                        key={b.id}
+                        className={[
+                          "beat",
+                          b.author,
+                          pickMode ? "picking" : "",
+                          picked.has(b.id) ? "picked" : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
+                        onClick={
+                          pickMode
+                            ? (e) => {
+                                e.preventDefault();
+                                togglePick(b.id, e.shiftKey);
+                              }
+                            : undefined
+                        }
+                      >
                         <div className="beat-who">
+                          {pickMode ? (
+                            <span className="pick-box">{picked.has(b.id) ? "✓" : ""}</span>
+                          ) : null}
                           {b.speaker || (b.author === "user" ? world.persona.name : "AI")}
-                          <span className="beat-time">
-                            {new Date(b.createdAt).toLocaleTimeString("zh-CN", {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </span>
-                          {!streaming && editing?.beatId !== b.id ? (
+                          {!pickMode && !streaming && editing?.beatId !== b.id ? (
                             <>
                               <button
                                 className="beat-edit"
@@ -378,6 +501,42 @@ export function WriteView({ store }: { store: Store }) {
                     >
                       只记录
                     </Button>
+                    <span style={{ flex: 1 }} />
+                    {pickMode ? (
+                      <>
+                        <Tag>{picked.size} 条</Tag>
+                        <Button
+                          variant="ghost"
+                          onClick={exitPick}
+                          disabled={summarizing}
+                        >
+                          取消
+                        </Button>
+                        <Button
+                          variant="primary"
+                          onClick={() => void summarizePicked()}
+                          disabled={summarizing || picked.size === 0}
+                        >
+                          {summarizing ? "概括中…" : "概括成条目"}
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          variant="ghost"
+                          onClick={() => setPickMode(true)}
+                          disabled={streaming || !chapter?.beats.length}
+                        >
+                          概括到世界书
+                        </Button>
+                        <span
+                          className="q"
+                          title="AI 自主概括，shift+左键：多选对话"
+                        >
+                          ?
+                        </span>
+                      </>
+                    )}
                   </div>
 
                   {error ? (

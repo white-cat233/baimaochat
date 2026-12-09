@@ -1319,3 +1319,39 @@ input[type="range"] {
   opacity: 1;
   color: var(--accent-2);
 }
+/* 概括到世界书：选择模式 */
+.beat.picking {
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background 0.12s, box-shadow 0.12s;
+}
+
+.beat.picking:hover {
+  background: rgba(217, 139, 95, 0.06);
+}
+
+.beat.picked {
+  background: rgba(217, 139, 95, 0.1);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.pick-box {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel-2);
+  color: #1a0f0f;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.beat.picked .pick-box {
+  border-color: var(--accent);
+  background: var(--accent);
+}
