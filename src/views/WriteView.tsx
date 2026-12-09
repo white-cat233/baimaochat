@@ -626,7 +626,7 @@ export function WriteView({ store }: { store: Store }) {
           </div>
         </Panel>
 
-        <Panel title={`加角色 · ${world.name}`}>
+        <Panel title={`加角色 · ${worldLabel(world)}`}>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <input
               className="input"
@@ -658,20 +658,11 @@ export function WriteView({ store }: { store: Store }) {
                 setNewDesc("");
               }}
             >
-              加到「{world.name}」
+              加到「{worldLabel(world)}」
             </Button>
             <p className="note" style={{ margin: 0 }}>
               只加到正在玩的这个世界，别的世界不受影响。
             </p>
-            {world.cards.filter((c) => c.data.name !== world.persona.name).length > 0 ? (
-              <div className="row tight">
-                {world.cards
-                  .filter((c) => c.data.name !== world.persona.name)
-                  .map((c) => (
-                    <Tag key={c.data.name}>{c.data.name}</Tag>
-                  ))}
-              </div>
-            ) : null}
           </div>
         </Panel>
       </div>
