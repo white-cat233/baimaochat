@@ -85,7 +85,7 @@ export function WorldbookView({
             {world.worldbook.name}
             <span
               className="quota-chip"
-              title={`常驻 ${constOn} 条（名额 ${wb.maxConstant}）· 触发 ${trigOn} 条（名额 ${Math.max(0, wb.maxEntries - wb.maxConstant)}）· 合计上限 ${wb.maxEntries}`}
+              title={`常驻 ${constOn} 条，常驻名额：${constOn}/${wb.maxConstant}，一句话里可同时被触发的非常驻名额：${Math.max(0, wb.maxEntries - wb.maxConstant)} 条`}
             >
               ({constOn + trigOn}/{wb.maxEntries})
             </span>
