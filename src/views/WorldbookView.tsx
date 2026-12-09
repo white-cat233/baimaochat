@@ -11,6 +11,9 @@ export function WorldbookView({
   onChange: (fn: (w: World) => World) => void;
 }) {
   const entries = world.worldbook.entries;
+  const wb = world.worldbook;
+  const constOn = entries.filter((e) => e.constant && e.enabled).length;
+  const trigOn = entries.filter((e) => !e.constant && e.enabled).length;
   const [activeId, setActiveId] = useState<string>(entries[0]?.id ?? "");
   const [dragId, setDragId] = useState<string | null>(null);
   const entry = entries.find((e) => e.id === activeId) ?? entries[0];
@@ -77,7 +80,23 @@ export function WorldbookView({
   return (
     <div className="grid2" style={{ alignItems: "start" }}>
       <Panel
-        title={`${world.worldbook.name}`}
+        title={
+          <>
+            {world.worldbook.name}
+            <span
+              className="quota-chip"
+              title={`常驻 ${constOn} 条（名额 ${wb.maxConstant}）· 触发 ${trigOn} 条（名额 ${Math.max(0, wb.maxEntries - wb.maxConstant)}）· 合计上限 ${wb.maxEntries}`}
+            >
+              ({constOn + trigOn}/{wb.maxEntries})
+            </span>
+            <span
+              className="q"
+              title="常驻条目每次都会发给 AI，尽量一句话写完定义，其余设定用其他条目引用这个基础条目来实现"
+            >
+              ?
+            </span>
+          </>
+        }
         flush
         actions={
           <>
