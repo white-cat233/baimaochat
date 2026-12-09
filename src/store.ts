@@ -8,8 +8,10 @@ import type {
   Chapter,
   CharacterCard,
   GenerationParams,
+  Persona,
   World,
 } from "./types";
+import SEED_EXAMPLE from "./seed-example.json";
 
 const STORAGE_KEY = "baomao-chat:v2";
 /** 旧版本用过的 key，按顺序尝试；读到就搬到新 key 下 */
@@ -77,8 +79,35 @@ function makeBlankWorld(): World {
 }
 
 function seed(): AppState {
-  const w = makeBlankWorld();
-  w.chapters = [makeChapter()];
+  const now = new Date().toISOString();
+  const s = SEED_EXAMPLE as unknown as {
+    name: string;
+    note: string;
+    persona: Persona;
+    params: GenerationParams;
+    worldbook: World["worldbook"];
+    cards: CharacterCard[];
+    groups: World["groups"];
+  };
+
+  const w: World = {
+    id: newId("world"),
+    name: s.name,
+    note: s.note ?? "",
+    persona: s.persona,
+    params: clampParams(s.params),
+    worldbook: {
+      ...s.worldbook,
+      maxEntries: s.worldbook.maxEntries ?? 8,
+      maxConstant: s.worldbook.maxConstant ?? 3,
+      entries: s.worldbook.entries,
+    },
+    cards: s.cards,
+    groups: s.groups ?? [],
+    chapters: [makeChapter()],
+    createdAt: now,
+    updatedAt: now,
+  };
   return {
     worlds: [w],
     activeWorldId: w.id,
