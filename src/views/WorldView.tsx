@@ -19,6 +19,10 @@ export function WorldView({ store }: { store: Store }) {
   const [skip, setSkip] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
 
+  // 世界书名额：常驻 / 触发
+  const constCount = world.worldbook.entries.filter((e) => e.constant && e.enabled).length;
+  const trigCount = world.worldbook.entries.filter((e) => !e.constant && e.enabled).length;
+
   function patchWorld(next: Partial<World>) {
     updateActive((w) => ({ ...w, ...next }));
   }
@@ -178,7 +182,19 @@ export function WorldView({ store }: { store: Store }) {
             你演的人
           </Button>
           <Button size="sm" variant={inner === "worldbook" ? "primary" : "default"} onClick={() => setInner("worldbook")}>
-            世界书 {world.worldbook.entries.length}
+            <>
+              <span
+                title={`目前常驻占 ${constCount} 个名额，触发占用 ${trigCount} 个名额`}
+              >
+                世界书 {constCount}/{trigCount}
+              </span>
+              <span
+                className="q"
+                title="常驻条目每次都会发给 AI，尽量一句话写完定义，其余设定用其他条目引用这个基础条目来实现"
+              >
+                ?
+              </span>
+            </>
           </Button>
           <Button size="sm" variant={inner === "cards" ? "primary" : "default"} onClick={() => setInner("cards")}>
             人物卡 {world.cards.filter((c) => c.data.name !== world.persona.name).length}

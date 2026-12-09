@@ -59,7 +59,7 @@ export function GroupsView({
             网状引用
             <span
               className="q"
-              title="几个特殊定义要互相解释/互相引用的情况下，在这里把他们选到一起"
+              title="特殊条目依靠常驻条目就能理解时，不需要网状引用；只有一个定义不常驻、AI 理解时可能找不到触发词时，才需要网状引用"
             >
               ?
             </span>

@@ -42,7 +42,9 @@ export function pickEntries(
   recentText: string,
   opts: { groups?: EntryGroup[]; recursive?: boolean; limit?: number } = {}
 ) {
-  const limit = opts.limit ?? 8;
+  const totalLimit = opts.limit ?? worldbook.maxEntries ?? 8;
+  const constantLimit = Math.min(worldbook.maxConstant ?? 3, totalLimit);
+  const triggerLimit = Math.max(0, totalLimit - constantLimit);
   const groups = opts.groups ?? [];
   const recursive = opts.recursive ?? false;
 
@@ -82,9 +84,15 @@ export function pickEntries(
       recentText + "\n" + [...selected.values()].map((e) => e.content).join("\n");
   }
 
-  return [...selected.values()]
-    .sort((a, b) => a.insertionOrder - b.insertionOrder)
-    .slice(0, limit);
+  // 常驻占固定名额，触发条目占剩下的
+  const sorted = [...selected.values()].sort(
+    (a, b) => a.insertionOrder - b.insertionOrder
+  );
+  const constants = sorted.filter((e) => e.constant).slice(0, constantLimit);
+  const triggers = sorted.filter((e) => !e.constant).slice(0, triggerLimit);
+  return [...constants, ...triggers].sort(
+    (a, b) => a.insertionOrder - b.insertionOrder
+  );
 }
 
 /* ── 系统提示词 ─────────────────────────────────────────── */

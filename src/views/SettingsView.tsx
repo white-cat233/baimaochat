@@ -19,6 +19,7 @@ export function SettingsView({ store }: { store: Store }) {
   const [testResult, setTestResult] = useState<Record<string, string>>({});
   const [importText, setImportText] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
+  const [quotaWarn, setQuotaWarn] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
 
   function saveProvider(next: ProviderCfg) {
@@ -304,6 +305,64 @@ export function SettingsView({ store }: { store: Store }) {
           <p className="note" style={{ marginBottom: 0 }}>
             约 {(s.contextBeats / 2).toFixed(0)} 轮对话。数字越大越贵，40 条约 4000 token。
           </p>
+
+          <div className="divider" />
+
+          <p className="note" style={{ marginTop: 0 }}>
+            世界书每轮最多塞几条。常驻条目每轮必发，触发的按命中来。
+          </p>
+          <Field label="总占用名额" hint="常驻 + 触发 的上限">
+            <input
+              className="input"
+              type="number"
+              min={1}
+              max={30}
+              value={world.worldbook.maxEntries}
+              onChange={(e) => {
+                setQuotaWarn(true);
+                const v = Math.max(1, Math.min(30, Number(e.target.value) || 8));
+                updateActive((w) => ({
+                  ...w,
+                  worldbook: { ...w.worldbook, maxEntries: v },
+                }));
+              }}
+              onFocus={() => setQuotaWarn(true)}
+            />
+          </Field>
+          <Field label="常驻名额" hint="其中留几条给常驻">
+            <input
+              className="input"
+              type="number"
+              min={0}
+              max={30}
+              value={world.worldbook.maxConstant}
+              onChange={(e) => {
+                setQuotaWarn(true);
+                const v = Math.max(0, Math.min(30, Number(e.target.value) || 0));
+                updateActive((w) => ({
+                  ...w,
+                  worldbook: { ...w.worldbook, maxConstant: v },
+                }));
+              }}
+              onFocus={() => setQuotaWarn(true)}
+            />
+          </Field>
+          <p className="note" style={{ marginBottom: 0 }}>
+            触发词名额 = 总占用名额 − 常驻名额 = 
+            <b>
+              {Math.max(0, world.worldbook.maxEntries - world.worldbook.maxConstant)}
+            </b>
+            条
+          </p>
+
+          {quotaWarn ? (
+            <div className="alert-line" style={{ marginTop: 12, marginBottom: 0 }}>
+              <span className="alert-tag">警告</span>
+              <span>
+                请优先压缩可用名额，随意修改上限可能导致 token 花费异常
+              </span>
+            </div>
+          ) : null}
         </Panel>
 
 

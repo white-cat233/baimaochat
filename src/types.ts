@@ -54,6 +54,10 @@ export interface Worldbook {
   budgetRatio: number;
   /** 递归扫描：注入的条目内容里若含其他条目触发词，继续命中 */
   recursive: boolean;
+  /** 每轮最多注入多少条（总名额） */
+  maxEntries: number;
+  /** 其中常驻条目最多占几条；触发名额 = maxEntries - maxConstant */
+  maxConstant: number;
   entries: WorldbookEntry[];
 }
 
