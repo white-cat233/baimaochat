@@ -93,7 +93,7 @@ export function WriteView({ store }: { store: Store }) {
     return b.text;
   }
 
-  async function continueAi() {
+  async function continueAi(pending: Beat[] = [], baseBeats?: Beat[]) {
     if (!chapter || streaming) return;
     setError(null);
     const chap = chapter;
@@ -113,10 +113,12 @@ export function WriteView({ store }: { store: Store }) {
     const ctrl = new AbortController();
     aborter.current = ctrl;
     try {
+      // 刚写进去的那条还在 React 的更新队列里，这里手动拼上，不然 AI 回的是上一句
+      const beats = baseBeats ?? (pending.length > 0 ? [...chap.beats, ...pending] : chap.beats);
       const messages = buildMessages({
         settings: state.settings,
         world,
-        chapter: chap,
+        chapter: { ...chap, beats },
         params: world.params,
       });
       await streamChat({
@@ -250,10 +252,19 @@ export function WriteView({ store }: { store: Store }) {
   function submit(send: boolean) {
     const text = draft.trim();
     if (!chapter || !text) return;
-    addBeat(chapter.id, "user", text);
+    const id = addBeat(chapter.id, "user", text);
     setDraft("");
     inputRef.current?.focus();
-    if (send) void continueAi();
+    if (send) {
+      // 这条 beat 刚才写进 store，但 chapter 变量还是旧的，得手动带过去
+      const justAdded: Beat = {
+        id,
+        author: "user",
+        text,
+        createdAt: new Date().toISOString(),
+      };
+      void continueAi([justAdded]);
+    }
   }
 
   /** 重新回复：删掉最后一条 AI 回复，重新扮演 */
@@ -264,8 +275,9 @@ export function WriteView({ store }: { store: Store }) {
       void continueAi();
       return;
     }
+    const remaining = chapter.beats.filter((b) => b.id !== last.id);
     dropBeat(chapter.id, last.id);
-    setTimeout(() => void continueAi(), 60);
+    void continueAi([], remaining);
   }
 
   /** 开场：谁来写第一句，由写的人自己定 */
